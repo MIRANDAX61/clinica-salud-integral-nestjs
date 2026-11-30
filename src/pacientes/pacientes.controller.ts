@@ -13,7 +13,16 @@ import { PacientesService } from './pacientes.service.js';
 import { CreatePacienteDto } from './dto/create-paciente.dto.js';
 import { UpdatePacienteDto } from './dto/update-paciente.dto.js';
 
+import { UseGuards } from '@nestjs/common';
+
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Role } from '../generated/prisma/enums.js';
+
 @Controller('pacientes')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.RECEPCIONISTA)
 export class PacientesController {
   constructor(
     private readonly pacientesService: PacientesService,
