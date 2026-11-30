@@ -40,8 +40,6 @@ export class PacientesService {
   }
 
   async update(id: number, data: UpdatePacienteDto) {
-    await this.findOne(id);
-
     return this.prisma.paciente.update({
       where: { id },
       data: {
