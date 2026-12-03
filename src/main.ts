@@ -6,6 +6,7 @@ import { AppModule } from './app.module.js';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { LoggingInterceptor } from './common/logging.interceptor.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -21,6 +22,13 @@ async function bootstrap() {
     new PrismaExceptionFilter(app.get(HttpAdapterHost)),
   );
 
+  app.useGlobalFilters(
+    new PrismaExceptionFilter(app.get(HttpAdapterHost)),
+  );
+
+// Interceptor global de logging
+app.useGlobalInterceptors(new LoggingInterceptor());
+
   // Configuración de Swagger
   const config = new DocumentBuilder()
     .setTitle('Clínica Salud Integral')
@@ -34,6 +42,8 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   await app.listen(process.env.PORT ?? 3000);
+
+  app.useGlobalInterceptors(new LoggingInterceptor());
 }
 
 await bootstrap();
