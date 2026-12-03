@@ -1,15 +1,17 @@
 
-import 'dotenv/config';
-
 import { ValidationPipe } from '@nestjs/common';
-import { AppModule } from './app.module.js';
+import { ConfigService } from '@nestjs/config';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
-import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+
+import { AppModule } from './app.module.js';
+import { PrismaExceptionFilter } from './prisma/prisma-exception.filter.js';
 import { LoggingInterceptor } from './common/logging.interceptor.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const configService = app.get(ConfigService);
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -22,12 +24,7 @@ async function bootstrap() {
     new PrismaExceptionFilter(app.get(HttpAdapterHost)),
   );
 
-  app.useGlobalFilters(
-    new PrismaExceptionFilter(app.get(HttpAdapterHost)),
-  );
-
-// Interceptor global de logging
-app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalInterceptors(new LoggingInterceptor());
 
   // Configuración de Swagger
   const config = new DocumentBuilder()
@@ -41,9 +38,10 @@ app.useGlobalInterceptors(new LoggingInterceptor());
 
   SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(process.env.PORT ?? 3000);
+  // Puerto obtenido desde ConfigService
+  const port = configService.get<number>('PORT', 3000);
 
-  app.useGlobalInterceptors(new LoggingInterceptor());
+  await app.listen(port);
 }
 
 await bootstrap();

@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
+import { ConfigService } from '@nestjs/config';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
@@ -14,7 +15,10 @@ import { LoginDto } from './dto/login.dto.js';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
+  ) {}
 
   async register(data: RegisterDto) {
     const passwordHash = await bcrypt.hash(data.password, 10);
@@ -45,7 +49,7 @@ export class AuthService {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const secret = process.env.JWT_SECRET;
+    const secret = this.configService.get<string>('JWT_SECRET');
 
     if (!secret) {
       throw new InternalServerErrorException(
