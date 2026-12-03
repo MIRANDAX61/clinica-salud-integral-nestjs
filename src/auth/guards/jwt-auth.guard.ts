@@ -7,6 +7,7 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 
+import { ConfigService } from '@nestjs/config';
 import jwt from 'jsonwebtoken';
 import { Role } from '../../generated/prisma/enums.js';
 
@@ -23,6 +24,8 @@ interface AuthenticatedRequest {
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
+  constructor(private readonly configService: ConfigService) {}
+
   canActivate(context: ExecutionContext): boolean {
     const request =
       context.switchToHttp().getRequest<AuthenticatedRequest>();
@@ -39,7 +42,7 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Token no proporcionado');
     }
 
-    const secret = process.env.JWT_SECRET;
+    const secret = this.configService.get<string>('JWT_SECRET');
 
     if (!secret) {
       throw new InternalServerErrorException(
