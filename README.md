@@ -130,3 +130,48 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+
+
+## Pipeline de solicitudes en NestJS
+
+El proyecto utiliza el ciclo de vida de NestJS para procesar las solicitudes HTTP de forma organizada y segura.
+
+### Flujo de una solicitud
+
+1. **Guards:** JwtAuthGuard verifica que el usuario tenga un token JWT válido y RolesGuard comprueba sus permisos.
+2. **LoggingInterceptor:** registra el inicio de la solicitud y comienza a medir el tiempo de ejecución.
+3. **ValidationPipe:** valida los datos recibidos mediante los DTO y aplica las transformaciones configuradas.
+4. **Controller y Service:** el controlador recibe la solicitud y delega la lógica de negocio al servicio correspondiente.
+5. **Prisma:** ejecuta las operaciones necesarias sobre la base de datos PostgreSQL.
+6. **PrismaExceptionFilter:** transforma las excepciones de Prisma en respuestas HTTP adecuadas.
+7. **LoggingInterceptor:** registra el tiempo total al finalizar la ejecución, incluso cuando ocurre un error.
+
+### Seguridad
+
+La API utiliza autenticación JWT y autorización mediante roles:
+
+- RECEPCIONISTA
+- MEDICO
+- GERENCIA
+
+### Documentación
+
+La documentación interactiva de los endpoints está disponible en:
+
+`http://localhost:3000/api/docs`
+
+### Variables de entorno
+
+Antes de ejecutar el proyecto, crear un archivo `.env` tomando como referencia `.env.example` y configurar las variables necesarias.
+
+### Pruebas realizadas
+
+Se verificaron los siguientes escenarios:
+
+- Inicio de sesión y autenticación JWT.
+- Rechazo de solicitudes sin autenticación.
+- Registro de una cita con paciente inexistente (404).
+- Registro correcto de una cita con paciente existente (201).
+- Registro del tiempo de ejecución mediante LoggingInterceptor.
+- Consulta de citas registradas.
