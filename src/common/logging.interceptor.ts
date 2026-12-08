@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { finalize } from 'rxjs/operators';
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
@@ -20,12 +20,18 @@ export class LoggingInterceptor implements NestInterceptor {
   ): Observable<any> {
     const request = context.switchToHttp().getRequest();
     const { method, url } = request;
+
     const start = Date.now();
 
+    this.logger.log(`Iniciando: ${method} ${url}`);
+
     return next.handle().pipe(
-      tap(() => {
+      finalize(() => {
         const ms = Date.now() - start;
-        this.logger.log(`${method} ${url} — ${ms}ms`);
+
+        this.logger.log(
+          `Finalizado: ${method} ${url} — ${ms}ms`,
+        );
       }),
     );
   }
